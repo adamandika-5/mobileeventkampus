@@ -1,8 +1,19 @@
 import 'package:flutter/material.dart';
-import 'screens/login_screen.dart';
+import 'package:get/get.dart';
+import 'controllers/auth_controller.dart';
+import 'middlewares/auth_middleware.dart';
+import 'pages/dashboard_page.dart';
+import 'pages/login_page.dart';
+import 'pages/register_page.dart';
 import 'theme/app_theme.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // Daftarkan AuthController sekali di awal dan cek token tersimpan
+  final authController = Get.put(AuthController());
+  await authController.checkLoginStatus();
+
   runApp(const EventKampusApp());
 }
 
@@ -18,23 +29,38 @@ class _EventKampusAppState extends State<EventKampusApp> {
 
   void _toggleTheme() {
     setState(() {
-      if (_themeMode == ThemeMode.dark) {
-        _themeMode = ThemeMode.light;
-      } else {
-        _themeMode = ThemeMode.dark;
-      }
+      _themeMode =
+          _themeMode == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark;
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    final authController = Get.find<AuthController>();
+
+    return GetMaterialApp(
       title: 'EventKampus',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
       themeMode: _themeMode,
-      home: LoginScreen(onToggleTheme: _toggleTheme),
+      // Alur startup: cek token tersimpan -> ada ke /dashboard, tidak ada ke /login
+      initialRoute: authController.isLoggedIn.value ? '/dashboard' : '/login',
+      getPages: [
+        GetPage(
+          name: '/login',
+          page: () => LoginPage(onToggleTheme: _toggleTheme),
+        ),
+        GetPage(
+          name: '/register',
+          page: () => RegisterPage(onToggleTheme: _toggleTheme),
+        ),
+        GetPage(
+          name: '/dashboard',
+          page: () => const DashboardPage(),
+          middlewares: [AuthMiddleware()],
+        ),
+      ],
     );
   }
 }

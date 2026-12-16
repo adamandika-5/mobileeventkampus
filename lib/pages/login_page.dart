@@ -1,25 +1,26 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import '../controllers/auth_controller.dart';
 import '../theme/app_theme.dart';
 import '../widgets/auth_components.dart';
-import 'register_screen.dart';
 
-class LoginScreen extends StatefulWidget {
+class LoginPage extends StatefulWidget {
   final VoidCallback? onToggleTheme;
 
-  const LoginScreen({super.key, this.onToggleTheme});
+  const LoginPage({super.key, this.onToggleTheme});
 
   @override
-  State<LoginScreen> createState() => _LoginScreenState();
+  State<LoginPage> createState() => _LoginPageState();
 }
 
-class _LoginScreenState extends State<LoginScreen> {
+class _LoginPageState extends State<LoginPage> {
   final _formKey = GlobalKey<FormState>();
   final _identifierController = TextEditingController();
   final _passwordController = TextEditingController();
+  final AuthController _authController = Get.find<AuthController>();
 
   bool _obscurePassword = true;
   bool _rememberMe = true;
-  bool _isLoading = false;
 
   @override
   void dispose() {
@@ -37,18 +38,16 @@ class _LoginScreenState extends State<LoginScreen> {
   Future<void> _handleLogin() async {
     if (!_formKey.currentState!.validate()) return;
 
-    setState(() => _isLoading = true);
-    await Future.delayed(const Duration(milliseconds: 650));
-    if (!mounted) return;
-    setState(() => _isLoading = false);
-
-    _showAuthMessage(
-      'Login siap diproses untuk: ${_identifierController.text.trim()}',
+    await _authController.login(
+      _identifierController.text.trim(),
+      _passwordController.text,
     );
   }
 
   void _handleOAuth(String provider) {
-    _showAuthMessage('Menghubungkan ke $provider...');
+    _showAuthMessage(
+      'Login $provider belum diaktifkan; gunakan Email & Password.',
+    );
   }
 
   @override
@@ -103,7 +102,6 @@ class _LoginScreenState extends State<LoginScreen> {
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                // Selamat Datang agak diturunkan supaya proporsional
                                 Padding(
                                   padding: const EdgeInsets.fromLTRB(
                                     24,
@@ -241,58 +239,62 @@ class _LoginScreenState extends State<LoginScreen> {
                                           ],
                                         ),
                                         const SizedBox(height: 14),
-                                        SizedBox(
-                                          width: double.infinity,
-                                          height: 52,
-                                          child: ElevatedButton(
-                                            onPressed:
-                                                _isLoading ? null : _handleLogin,
-                                            style: ElevatedButton.styleFrom(
-                                              backgroundColor: accent,
-                                              foregroundColor: Colors.white,
-                                              shape: RoundedRectangleBorder(
-                                                borderRadius:
-                                                    BorderRadius.circular(28),
+                                        Obx(() {
+                                          final loading =
+                                              _authController.isLoading.value;
+                                          return SizedBox(
+                                            width: double.infinity,
+                                            height: 52,
+                                            child: ElevatedButton(
+                                              onPressed:
+                                                  loading ? null : _handleLogin,
+                                              style: ElevatedButton.styleFrom(
+                                                backgroundColor: accent,
+                                                foregroundColor: Colors.white,
+                                                shape: RoundedRectangleBorder(
+                                                  borderRadius:
+                                                      BorderRadius.circular(28),
+                                                ),
+                                                elevation: 2,
                                               ),
-                                              elevation: 2,
-                                            ),
-                                            child: _isLoading
-                                                ? const SizedBox(
-                                                    width: 22,
-                                                    height: 22,
-                                                    child:
-                                                        CircularProgressIndicator(
-                                                      strokeWidth: 2.4,
-                                                      color: Colors.white,
-                                                    ),
-                                                  )
-                                                : const Row(
-                                                    mainAxisAlignment:
-                                                        MainAxisAlignment.center,
-                                                    children: [
-                                                      Text(
-                                                        'Masuk',
-                                                        style: TextStyle(
-                                                          fontSize: 16,
-                                                          fontWeight:
-                                                              FontWeight.w700,
+                                              child: loading
+                                                  ? const SizedBox(
+                                                      width: 22,
+                                                      height: 22,
+                                                      child:
+                                                          CircularProgressIndicator(
+                                                        strokeWidth: 2.4,
+                                                        color: Colors.white,
+                                                      ),
+                                                    )
+                                                  : const Row(
+                                                      mainAxisAlignment:
+                                                          MainAxisAlignment
+                                                              .center,
+                                                      children: [
+                                                        Text(
+                                                          'Masuk',
+                                                          style: TextStyle(
+                                                            fontSize: 16,
+                                                            fontWeight:
+                                                                FontWeight.w700,
+                                                          ),
                                                         ),
-                                                      ),
-                                                      SizedBox(width: 8),
-                                                      Icon(
-                                                        Icons
-                                                            .arrow_forward_rounded,
-                                                        size: 20,
-                                                      ),
-                                                    ],
-                                                  ),
-                                          ),
-                                        ),
+                                                        SizedBox(width: 8),
+                                                        Icon(
+                                                          Icons
+                                                              .arrow_forward_rounded,
+                                                          size: 20,
+                                                        ),
+                                                      ],
+                                                    ),
+                                            ),
+                                          );
+                                        }),
                                       ],
                                     ),
                                   ),
                                 ),
-                                // Bagian bawah: atau login dengan -> tombol sosial -> daftar
                                 Column(
                                   children: [
                                     Text(
@@ -321,17 +323,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                           ),
                                         ),
                                         GestureDetector(
-                                          onTap: () {
-                                            Navigator.push(
-                                              context,
-                                              MaterialPageRoute(
-                                                builder: (_) => RegisterScreen(
-                                                  onToggleTheme:
-                                                      widget.onToggleTheme,
-                                                ),
-                                              ),
-                                            );
-                                          },
+                                          onTap: () => Get.toNamed('/register'),
                                           child: Text(
                                             'Daftar di sini',
                                             style: TextStyle(
