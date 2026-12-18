@@ -10,6 +10,19 @@ class AuthController extends GetxController {
   var isLoggedIn = false.obs;
   var isLoading = false.obs;
   var userRole = 'user'.obs; // user, creator, admin
+  var userName = ''.obs;
+  var userEmail = ''.obs;
+  var userNim = ''.obs;
+
+  String get displayName {
+    if (userName.value.trim().isNotEmpty) {
+      return userName.value.trim();
+    }
+    if (userEmail.value.trim().isNotEmpty) {
+      return userEmail.value.trim();
+    }
+    return 'Pengguna EventKampus';
+  }
 
   // URL API latihan sesuai materi Pertemuan 11 (bisa diganti ke backend EventKampus nanti)
   static const String _baseUrl = 'https://reqres.in/api';
@@ -24,12 +37,21 @@ class AuthController extends GetxController {
   Future<void> checkLoginStatus() async {
     final String? token = await storage.read(key: 'token');
     final String? savedRole = await storage.read(key: 'role');
+    final String? savedName = await storage.read(key: 'name');
+    final String? savedEmail = await storage.read(key: 'email');
+    final String? savedNim = await storage.read(key: 'nim');
     if (token != null && token.isNotEmpty) {
       isLoggedIn.value = true;
       userRole.value = savedRole ?? 'user';
+      userName.value = savedName ?? '';
+      userEmail.value = savedEmail ?? '';
+      userNim.value = savedNim ?? '';
     } else {
       isLoggedIn.value = false;
       userRole.value = 'user';
+      userName.value = '';
+      userEmail.value = '';
+      userNim.value = '';
     }
   }
 
@@ -91,6 +113,9 @@ class AuthController extends GetxController {
 
       isLoggedIn.value = true;
       userRole.value = 'user';
+      userEmail.value = email.trim();
+      userName.value = await storage.read(key: 'name') ?? '';
+      userNim.value = await storage.read(key: 'nim') ?? '';
 
       Get.offAllNamed('/dashboard');
     } catch (e) {
@@ -127,6 +152,9 @@ class AuthController extends GetxController {
 
       isLoggedIn.value = true;
       userRole.value = role;
+      userName.value = name.trim();
+      userNim.value = nim.trim();
+      userEmail.value = email.trim();
 
       Get.offAllNamed('/dashboard');
     } catch (e) {
@@ -152,6 +180,9 @@ class AuthController extends GetxController {
 
     isLoggedIn.value = false;
     userRole.value = 'user';
+    userName.value = '';
+    userEmail.value = '';
+    userNim.value = '';
     Get.offAllNamed('/login');
   }
 }

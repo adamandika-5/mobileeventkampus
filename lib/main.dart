@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'controllers/auth_controller.dart';
+import 'controllers/multimedia_device_controller.dart';
 import 'middlewares/auth_middleware.dart';
 import 'pages/dashboard_page.dart';
 import 'pages/login_page.dart';
+import 'pages/multimedia_device_page.dart';
 import 'pages/register_page.dart';
 import 'theme/app_theme.dart';
 
@@ -57,7 +59,17 @@ class _EventKampusAppState extends State<EventKampusApp> {
         ),
         GetPage(
           name: '/dashboard',
-          page: () => const DashboardPage(),
+          page: () => DashboardPage(onToggleTheme: _toggleTheme),
+          middlewares: [AuthMiddleware()],
+        ),
+        GetPage(
+          name: '/multimedia-device',
+          page: () => MultimediaDevicePage(onToggleTheme: _toggleTheme),
+          binding: BindingsBuilder(() {
+            Get.lazyPut<MultimediaDeviceController>(
+              () => MultimediaDeviceController(),
+            );
+          }),
           middlewares: [AuthMiddleware()],
         ),
       ],
